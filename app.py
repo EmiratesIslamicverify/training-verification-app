@@ -1679,8 +1679,11 @@ class Handler(BaseHTTPRequestHandler):
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Company Document Verification Portal")
-    parser.add_argument("--host", default=os.environ.get("TRAINING_HOST", "127.0.0.1"))
-    parser.add_argument("--port", type=int, default=int(os.environ.get("TRAINING_PORT", "8000")))
+    hosted_env = bool(os.environ.get("PORT") or os.environ.get("RAILWAY_ENVIRONMENT"))
+    default_host = os.environ.get("TRAINING_HOST") or ("0.0.0.0" if hosted_env else "127.0.0.1")
+    default_port = int(os.environ.get("TRAINING_PORT") or os.environ.get("PORT") or "8000")
+    parser.add_argument("--host", default=default_host)
+    parser.add_argument("--port", type=int, default=int(default_port))
     parser.add_argument("--open", action="store_true", help="Open the admin page in the default browser after startup")
     args = parser.parse_args()
 

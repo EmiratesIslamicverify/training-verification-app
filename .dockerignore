@@ -1,0 +1,16 @@
+data/
+.git/
+.gitignore
+.dockerignore
+__pycache__/
+*.pyc
+*.pyo
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+.env
+.env.*
+Dockerfile
+railway.json
+README.md
