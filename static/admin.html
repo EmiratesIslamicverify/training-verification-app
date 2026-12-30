@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex,nofollow">
+  <title>لوحة التحكم — التحقق من المستندات</title>
+  <link rel="icon" href="/brand/favicon" id="favicon_link">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body class="admin-body">
+  <!-- Login view -->
+  <section class="login-shell" id="login_view">
+    <div class="login-card">
+      <img src="/static/logo-training.svg" class="login-logo" width="52" height="48" alt="Company logo" id="login_brand_logo">
+      <h1>لوحة التحقق من المستندات</h1>
+      <p class="login-sub">إدارة المستندات والتواريخ وأوقات الصلاحية وإعدادات الشركة</p>
+
+      <form id="login_form">
+        <div class="form-grid">
+          <div class="form-group full">
+            <label for="login_username">اسم المستخدم</label>
+            <input type="text" id="login_username" class="input ltr-input" value="admin" autocomplete="username" maxlength="100" required>
+          </div>
+          <div class="form-group full">
+            <label for="login_password">كلمة المرور</label>
+            <input type="password" id="login_password" class="input ltr-input" autocomplete="current-password" maxlength="300" required>
+          </div>
+          <div class="form-group full">
+            <button type="submit" class="btn btn-primary" id="login_submit" data-full-width>تسجيل الدخول</button>
+          </div>
+        </div>
+        <div class="form-error" id="login_error" role="alert" hidden></div>
+      </form>
+
+      <div class="login-default-hint">
+        بيانات الدخول الافتراضية عند أول تشغيل جديد:<br>
+        المستخدم: <code>admin</code> &nbsp;|&nbsp; كلمة المرور: <code>Training@123</code><br>
+        غيّر كلمة المرور من داخل اللوحة فور تسجيل الدخول، أو مرّر كلمة مرور مخصصة في متغير بيئة قبل أول تشغيل.
+      </div>
+    </div>
+  </section>
+
+  <!-- Dashboard view -->
+  <div id="dashboard_view" hidden>
+    <header class="admin-topbar">
+      <div class="admin-topbar-inner">
+        <div class="admin-brand">
+          <img src="/static/logo-training.svg" width="52" height="48" alt="Company logo" id="admin_brand_logo">
+          <div class="admin-brand-text">
+            <strong>لوحة التحقق من المستندات</strong>
+            <span id="admin_company_subtitle">إدارة المستندات والإعدادات</span>
+          </div>
+        </div>
+        <div class="admin-topbar-actions">
+          <span class="admin-user-pill" id="admin_user_pill">admin</span>
+          <a href="/" target="_blank" rel="noopener" class="btn btn-outline btn-sm">صفحة التحقق</a>
+          <button type="button" class="btn btn-primary btn-sm" id="open_settings_modal">إعدادات الشركة والروابط</button>
+          <button type="button" class="btn btn-outline btn-sm" id="open_password_modal">تغيير كلمة المرور</button>
+          <button type="button" class="btn btn-danger btn-sm" id="logout_btn">تسجيل الخروج</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="admin-main">
+      <div class="password-banner" id="password_banner" hidden>
+        <span>أنت تستخدم كلمة المرور الافتراضية. يُنصح بتغييرها الآن لحماية لوحة التحكم المحلية.</span>
+        <button type="button" class="btn btn-primary btn-sm" id="change_pw_banner_btn">تغيير كلمة المرور الآن</button>
+      </div>
+
+      <div class="clock-bar">
+        <span>توقيت الخادم الآن (UTC): <code id="server_clock_utc">--</code></span>
+        <span>الفرق الافتراضي للسجلات الجديدة: <code>UTC+04:00</code> — ويمكن تغييره لكل سجل.</span>
+      </div>
+
+      <section class="stats-grid" aria-label="إحصائيات السجلات">
+        <div class="stat-card"><span>إجمالي السجلات</span><strong id="stat_total">0</strong></div>
+        <div class="stat-card stat-valid"><span>سارية (مفعّلة)</span><strong id="stat_valid">0</strong></div>
+        <div class="stat-card stat-expired"><span>منتهية الصلاحية</span><strong id="stat_expired">0</strong></div>
+        <div class="stat-card stat-revoked"><span>موقوفة</span><strong id="stat_revoked">0</strong></div>
+        <div class="stat-card stat-override"><span>حالات محددة يدويًا</span><strong id="stat_override">0</strong></div>
+        <div class="stat-card"><span>غير مفعّلة</span><strong id="stat_inactive">0</strong></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-toolbar">
+          <div class="toolbar-filters">
+            <input type="search" id="search_input" class="input" placeholder="ابحث بالرقم المرجعي أو الاسم أو نوع المستند..." maxlength="120">
+            <select id="status_filter" class="select" aria-label="فلترة حسب الحالة">
+              <option value="all">كل الحالات</option>
+              <option value="valid">سارية فقط</option>
+              <option value="expired">منتهية الصلاحية</option>
+              <option value="revoked">موقوفة</option>
+              <option value="manual">حالة محددة يدويًا</option>
+              <option value="inactive">غير مفعّلة فقط</option>
+            </select>
+          </div>
+          <div class="toolbar-actions">
+            <button type="button" class="btn btn-outline" id="refresh_btn">تحديث</button>
+            <button type="button" class="btn btn-primary" id="add_record_btn">+ إضافة مستند</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="records-table">
+            <thead>
+              <tr>
+                <th>الرقم المرجعي</th>
+                <th>الاسم / نوع المستند</th>
+                <th>تاريخ ووقت الإصدار</th>
+                <th>صالح حتى</th>
+                <th>الحالة</th>
+                <th>رابط التحقق</th>
+                <th>إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="records_tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="empty-state" id="empty_state" hidden>
+          <strong>لا توجد سجلات مطابقة</strong>
+          <span>غيّر البحث أو الفلتر، أو أضف مستندًا جديدًا.</span>
+        </div>
+
+        <div class="pagination-bar">
+          <span id="pagination_info">—</span>
+          <div class="pagination-controls">
+            <label for="page_size_select">لكل صفحة:</label>
+            <select id="page_size_select" class="select">
+              <option value="10">10</option>
+              <option value="20" selected>20</option>
+              <option value="50">50</option>
+              <option value="100">100</option>
+            </select>
+            <button type="button" class="btn btn-outline btn-sm" id="prev_page_btn">السابق</button>
+            <button type="button" class="btn btn-outline btn-sm" id="next_page_btn">التالي</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Add / edit record modal -->
+  <div class="modal-backdrop" id="record_modal" role="dialog" aria-modal="true" aria-labelledby="record_modal_title" hidden>
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h2 id="record_modal_title">إضافة مستند جديد</h2>
+        <button type="button" class="modal-close" data-close="record_modal" aria-label="إغلاق">×</button>
+      </div>
+
+      <form id="record_form">
+        <input type="hidden" id="record_id">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="f_reference">الرقم المرجعي <span class="en-sub">Reference Number</span></label>
+              <input type="text" id="f_reference" class="input ltr-input" maxlength="40" pattern="[A-Za-z0-9][A-Za-z0-9_\-]{2,39}" placeholder="اتركه فارغًا للتوليد التلقائي">
+              <span class="form-hint">3 إلى 40 حرفًا (A-Z وأرقام و - و _). يُحوّل تلقائيًا إلى أحرف كبيرة.</span>
+            </div>
+
+            <div class="form-group full">
+              <label for="f_public_token">رمز رابط الشهادة الذي تتحكم فيه (بعد <span dir="ltr">?t=</span>) <span class="en-sub">Link token</span></label>
+              <div class="token-input-row">
+                <input type="text" id="f_public_token" class="input ltr-input" maxlength="200" placeholder="مثال: pME6rkDWaELlS20UNS3hbFtRuKd3ewPc" autocomplete="off" spellcheck="false">
+                <button type="button" class="btn btn-outline btn-sm" id="f_gen_token_btn">توليد رمز عشوائي</button>
+                <button type="button" class="btn btn-outline btn-sm" id="f_copy_token_btn">نسخ الرابط</button>
+              </div>
+              <span class="form-hint">اكتب هنا الامتداد الذي تريده بعد <code dir="ltr">verify?t=</code> (حروف إنجليزية وأرقام و <code>-</code> و <code>_</code> دون مسافات، بحد أقصى 120 حرفًا)، أو اضغط «توليد رمز عشوائي» لرمز بنفس النمط الطويل. يمكنك أيضًا لصق الرابط كاملًا وسيتم استخراج الرمز تلقائيًا. تركه فارغًا عند التعديل يُبقي الرمز الحالي كما هو.</span>
+              <div class="token-link-preview" dir="ltr"><span>رابط الشهادة النهائي:</span> <code id="pv_verify_url">—</code></div>
+            </div>
+
+            <div class="form-group">
+              <label for="f_customer">اسم العميل <span class="en-sub">Customer name</span></label>
+              <input type="text" id="f_customer" class="input" maxlength="120" required placeholder="مثال: محمد أحمد علي">
+            </div>
+
+            <div class="form-group">
+              <label for="f_type">نوع المستند <span class="en-sub">Document type</span></label>
+              <input type="text" id="f_type" class="input" list="doc_type_suggestions" maxlength="120" required placeholder="No Liability Letter">
+              <datalist id="doc_type_suggestions">
+                <option value="No Liability Letter"></option>
+                <option value="Clearance Certificate"></option>
+                <option value="Experience Letter"></option>
+                <option value="Employment Certificate"></option>
+                <option value="خطاب عدم مسؤولية"></option>
+                <option value="شهادة خبرة"></option>
+              </datalist>
+            </div>
+
+            <div class="form-group">
+              <label for="f_issuer">جهة الإصدار <span class="en-sub">Document issued by</span></label>
+              <input type="text" id="f_issuer" class="input ltr-input" value="Aurora Document Services" readonly>
+              <span class="form-hint">تظهر باسم شركتك المسجّل في «إعدادات الشركة والروابط».</span>
+            </div>
+
+            <div class="form-group">
+              <label for="f_issued_at">تاريخ ووقت الإصدار <span class="en-sub">Issue date &amp; time</span></label>
+              <input type="datetime-local" id="f_issued_at" class="input ltr-input" step="1" required>
+              <span class="form-hint">يظهر في جملة الإصدار أسفل عنوان الحالة بصيغة مثل 08-Dec-2026 20:08.</span>
+            </div>
+
+            <div class="form-group">
+              <label for="f_offset">فرق التوقيت الزمني <span class="en-sub">UTC offset</span></label>
+              <select id="f_offset" class="select ltr-input"></select>
+              <span class="form-hint">UTC+04:00 يعادل توقيت الإمارات، وUTC+02:00 يعادل توقيت القاهرة (حسب الفصل/التوقيت المعتمد في مدينتك).</span>
+            </div>
+
+            <div class="form-group">
+              <label for="f_valid_date">تاريخ انتهاء الصلاحية <span class="en-sub">Document valid till</span></label>
+              <input type="date" id="f_valid_date" class="input ltr-input" required>
+            </div>
+
+            <div class="form-group">
+              <label for="f_valid_time">وقت انتهاء الصلاحية (اختياري)</label>
+              <input type="time" id="f_valid_time" class="input ltr-input" step="1">
+              <span class="form-hint">اتركه فارغًا ليكون السجل صالحًا حتى نهاية اليوم المحدد الساعة 23:59:59.</span>
+            </div>
+
+            <div class="form-group">
+              <label for="f_status_mode">طريقة تحديد الحالة</label>
+              <select id="f_status_mode" class="select">
+                <option value="auto">تلقائي حسب تاريخ ووقت الصلاحية (مُوصى به)</option>
+                <option value="valid">تحديد يدوي: إظهارها سارية</option>
+                <option value="expired">تحديد يدوي: إظهارها منتهية الصلاحية</option>
+                <option value="revoked">تحديد يدوي: إظهارها موقوفة</option>
+              </select>
+              <span class="form-hint">الاختيار اليدوي يتجاوز الحساب التلقائي بتاريخ الانتهاء حتى تعود للوضع التلقائي.</span>
+            </div>
+
+            <div class="form-group">
+              <label for="f_is_active">إتاحة الرابط العام</label>
+              <label class="checkbox-line" for="f_is_active">
+                <input type="checkbox" id="f_is_active" checked>
+                <span>السجل مفعّل وقابل للظهور في صفحة التحقق</span>
+              </label>
+              <span class="form-hint">إلغاء التفعيل يخفي السجل من رابطه ومن البحث دون حذف بياناته من لوحة التحكم.</span>
+            </div>
+
+            <div class="form-group full">
+              <label for="f_notes">ملاحظات داخلية للوحة التحكم فقط</label>
+              <textarea id="f_notes" class="textarea" maxlength="500" rows="2" placeholder="ملاحظات داخلية للرجوع إليها من لوحة التحكم فقط (لا تظهر في صفحة التحقق)"></textarea>
+            </div>
+
+            <div class="form-group full">
+              <div class="preview-box">
+                <strong>معاينة فورية لما سيظهر في صفحة التحقق:</strong>
+                <div class="preview-row"><span>تاريخ ووقت الإصدار:</span><strong id="pv_issued" dir="ltr">—</strong></div>
+                <div class="preview-row"><span>صالح حتى:</span><strong id="pv_valid" dir="ltr">—</strong></div>
+                <div class="preview-row"><span>الحالة:</span><strong id="pv_status">—</strong></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-primary" id="record_submit_btn">حفظ السجل</button>
+          <button type="button" class="btn btn-outline" data-close="record_modal">إلغاء</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Change password modal -->
+  <div class="modal-backdrop" id="password_modal" role="dialog" aria-modal="true" aria-labelledby="password_modal_title" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="password_modal_title">تغيير كلمة مرور لوحة التحكم</h2>
+        <button type="button" class="modal-close" data-close="password_modal" aria-label="إغلاق">×</button>
+      </div>
+      <form id="password_form">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group full">
+              <label for="pw_current">كلمة المرور الحالية</label>
+              <input type="password" id="pw_current" class="input ltr-input" autocomplete="current-password" required>
+            </div>
+            <div class="form-group full">
+              <label for="pw_new">كلمة المرور الجديدة</label>
+              <input type="password" id="pw_new" class="input ltr-input" autocomplete="new-password" minlength="10" maxlength="200" required>
+              <span class="form-hint">10 أحرف على الأقل، وتتضمن حروفًا وأرقامًا.</span>
+            </div>
+            <div class="form-group full">
+              <label for="pw_confirm">تأكيد كلمة المرور الجديدة</label>
+              <input type="password" id="pw_confirm" class="input ltr-input" autocomplete="new-password" minlength="10" maxlength="200" required>
+            </div>
+          </div>
+          <div class="form-error" id="pw_error" role="alert" hidden></div>
+        </div>
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-primary" id="pw_submit_btn">حفظ كلمة المرور</button>
+          <button type="button" class="btn btn-outline" data-close="password_modal">إلغاء</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Company settings modal -->
+  <div class="modal-backdrop" id="settings_modal" role="dialog" aria-modal="true" aria-labelledby="settings_modal_title" hidden>
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h2 id="settings_modal_title">إعدادات الشركة وروابط صفحة التحقق</h2>
+        <button type="button" class="modal-close" data-close="settings_modal" aria-label="إغلاق">×</button>
+      </div>
+      <form id="settings_form" novalidate>
+        <div class="modal-body">
+          <div class="form-error" id="settings_error" role="alert" hidden></div>
+
+          <h3 class="settings-section-title">هوية الشركة ونصوص الصفحة</h3>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="s_company_name">اسم الشركة (Document issued by)</label>
+              <input type="text" id="s_company_name" class="input" placeholder="اسم شركتك">
+              <span class="form-hint">يظهر في خانة «Document issued by» وفي نص الإصدار وشعار الفوتر الافتراضي.</span>
+            </div>
+
+            <div class="form-group">
+              <label for="s_support_email">البريد الإلكتروني للدعم (Support email)</label>
+              <input type="text" id="s_support_email" class="input ltr-input" placeholder="support@yourcompany.com">
+              <span class="form-hint">الإيميل الذي يظهر أسفل البطاقة بجانب «For any support please write to».</span>
+            </div>
+
+            <div class="form-group">
+              <label for="s_header_title">عنوان الشريط العلوي بجانب الشعار</label>
+              <input type="text" id="s_header_title" class="input ltr-input" placeholder="Verify Document">
+            </div>
+
+            <div class="form-group">
+              <label for="s_tab_title">عنوان التبويب في المتصفح (Page Title)</label>
+              <input type="text" id="s_tab_title" class="input" placeholder="Document Verification Centre">
+              <span class="form-hint">النص اللي بيظهر في تبويب المتصفح من فوق في صفحة التحقق العامة (الافتراضي: <span dir="ltr">Document Verification Centre</span>). اكتب أي نص عربي أو إنجليزي وغيّره في أي وقت ويظهر فورًا بعد الحفظ.</span>
+            </div>
+
+            <div class="form-group">
+              <label for="s_default_ref">الرقم المرجعي المعروض عند فتح الصفحة الرئيسية مباشرة</label>
+              <input type="text" id="s_default_ref" class="input ltr-input" placeholder="DEMO-EXPIRED-02">
+              <span class="form-hint">يُعرض عند فتح / بدون رابط. اتركه فارغًا لإظهار رسالة إدخال الرقم المرجعي بدلًا منه.</span>
+            </div>
+
+            <div class="form-group full">
+              <label for="s_footer_note">جملة الفوتر البديلة (أسفل Copyright ©)</label>
+              <input type="text" id="s_footer_note" class="input" placeholder="Your Company Name — Document Verification Portal">
+              <span class="form-hint">تظهر بنفس خط وحجم ولون سطر الترخيص في التصميم الأصلي تمامًا.</span>
+            </div>
+          </div>
+
+          <h3 class="settings-section-title">روابط موقع شركتك والسوشيال ميديا</h3>
+          <div class="settings-links-note">
+            <strong>أين تُستخدم هذه الروابط في صفحة التحقق؟</strong>
+            <ul>
+              <li><b>رابط الموقع الرئيسي:</b> يُفتح عند الضغط على اللوجو أعلى اليسار وعلى علامة الإغلاق (×) أعلى اليمين.</li>
+              <li><b>Privacy Policy و Terms and Conditions:</b> الرابطان أسفل الفوتر على اليسار، ويفتحان في نفس تبويب صفحة التحقق.</li>
+              <li><b>أيقونات السوشيال ميديا الخمس:</b> Facebook و X و Instagram و YouTube و LinkedIn — كل أيقونة تفتح رابطها في نفس تبويب صفحة التحقق. الأيقونة التي تترك رابطها فارغًا تبقى ظاهرة في مكانها دون فتح أي رابط.</li>
+            </ul>
+            <span>لا توجد قيود على محتوى الحقول هنا — يمكنك كتابة أي نص أو بريد أو رابط بالشكل الذي تريده. إذا كتبت اسم نطاق فقط بدون <code dir="ltr">https://</code> (مثل <code dir="ltr">www.example.com</code>) سيُضاف له <code dir="ltr">https://</code> تلقائيًا، وأي رابط كامل أو رابط نسبي يُحفظ كما هو.</span>
+          </div>
+          <div class="form-grid">
+            <div class="form-group full">
+              <label for="s_company_website">رابط الصفحة الرئيسية لموقع شركتك</label>
+              <input type="text" id="s_company_website" class="input ltr-input" placeholder="https://www.yourcompany.com">
+            </div>
+
+            <div class="form-group">
+              <label for="s_privacy_url">رابط Privacy Policy</label>
+              <input type="text" id="s_privacy_url" class="input ltr-input" placeholder="https://www.yourcompany.com/privacy">
+            </div>
+
+            <div class="form-group">
+              <label for="s_terms_url">رابط Terms and Conditions</label>
+              <input type="text" id="s_terms_url" class="input ltr-input" placeholder="https://www.yourcompany.com/terms">
+            </div>
+
+            <div class="form-group">
+              <label for="s_social_facebook">رابط Facebook</label>
+              <input type="text" id="s_social_facebook" class="input ltr-input" placeholder="https://www.facebook.com/YourCompany">
+            </div>
+
+            <div class="form-group">
+              <label for="s_social_twitter">رابط X (Twitter)</label>
+              <input type="text" id="s_social_twitter" class="input ltr-input" placeholder="https://x.com/YourCompany">
+            </div>
+
+            <div class="form-group">
+              <label for="s_social_instagram">رابط Instagram</label>
+              <input type="text" id="s_social_instagram" class="input ltr-input" placeholder="https://www.instagram.com/YourCompany">
+            </div>
+
+            <div class="form-group">
+              <label for="s_social_youtube">رابط YouTube</label>
+              <input type="text" id="s_social_youtube" class="input ltr-input" placeholder="https://www.youtube.com/@YourCompany">
+            </div>
+
+            <div class="form-group">
+              <label for="s_social_linkedin">رابط LinkedIn</label>
+              <input type="text" id="s_social_linkedin" class="input ltr-input" placeholder="https://www.linkedin.com/company/YourCompany">
+            </div>
+          </div>
+
+          <h3 class="settings-section-title">شعارات الشركة (اختياري)</h3>
+          <p class="settings-logos-hint">المقاسات مضبوطة تلقائيًا بنفس مقاسات التصميم الأصلي (ارتفاع 48px بالشعار العلوي وعرض 180px بالشعار السفلي). الشعار السفلي الافتراضي هو ملف PNG (`emirates-islamic-logo.png`) الموجود في مجلد التطبيق، ويمكنك رفع شعار شركتك الخاص بأي صيغة شائعة (PNG أو JPG أو WebP أو SVG أو ICO أو GIF أو BMP) وبدون حد أقصى لحجم الملف.</p>
+          <div class="logo-upload-grid">
+            <div class="logo-upload-card">
+              <strong>شعار الهيدر (أعلى اليسار)</strong>
+              <div class="logo-preview-purple"><img id="s_header_logo_preview" src="/brand/logo-header" alt="Header logo preview"></div>
+              <input type="file" id="s_logo_header_file" accept=".png,.jpg,.jpeg,.webp,.svg,.ico,.gif,.bmp,image/*">
+              <button type="button" class="btn btn-outline btn-sm" id="s_reset_header_logo">استعادة الشعار الافتراضي</button>
+            </div>
+            <div class="logo-upload-card">
+              <strong>شعار الفوتر (أسفل اليمين)</strong>
+              <div class="logo-preview-light"><img id="s_footer_logo_preview" src="/brand/logo-footer" alt="Footer logo preview"></div>
+              <input type="file" id="s_logo_footer_file" accept=".png,.jpg,.jpeg,.webp,.svg,.ico,.gif,.bmp,image/*">
+              <button type="button" class="btn btn-outline btn-sm" id="s_reset_footer_logo">استعادة الشعار الافتراضي</button>
+            </div>
+            <div class="logo-upload-card">
+              <strong>أيقونة الموقع / التبويب (Favicon)</strong>
+              <div class="logo-preview-light favicon-preview-box"><img id="s_favicon_logo_preview" src="/brand/favicon" alt="Favicon preview" width="48" height="48"></div>
+              <input type="file" id="s_logo_favicon_file" accept=".png,.jpg,.jpeg,.webp,.svg,.ico,.gif,.bmp,image/*">
+              <button type="button" class="btn btn-outline btn-sm" id="s_reset_favicon_logo">استعادة الأيقونة الافتراضية</button>
+              <span class="form-hint">الأيقونة اللي بتظهر جنب عنوان الصفحة في تبويب المتصفح (فوق). الأفضل صورة مربعة 32×32 أو 64×64 (PNG أو ICO أو SVG) وبدون قيود على حجم أو صيغة الملف الشائعة. تتغير فورًا بعد الحفظ (لو المتصفح احتفظ بالقديمة افتح الصفحة في تبويب جديد أو اعمل Ctrl+F5).</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-primary" id="s_save_btn">حفظ الإعدادات</button>
+          <button type="button" class="btn btn-outline" data-close="settings_modal">إلغاء</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Generic confirmation modal -->
+  <div class="modal-backdrop" id="confirm_modal" role="dialog" aria-modal="true" aria-labelledby="confirm_title" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="confirm_title">تأكيد الإجراء</h2>
+        <button type="button" class="modal-close" data-close="confirm_modal" aria-label="إغلاق">×</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirm_message" class="mb-0"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-danger-solid" id="confirm_yes_btn">تأكيد</button>
+        <button type="button" class="btn btn-outline" data-close="confirm_modal">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast_container" aria-live="polite"></div>
+
+  <script src="/static/admin.js" defer></script>
+</body>
+</html>
