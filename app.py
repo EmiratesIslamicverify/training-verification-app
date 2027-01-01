@@ -1183,6 +1183,19 @@ class Handler(BaseHTTPRequestHandler):
 
             if method in ("GET", "HEAD"):
                 if path in ("/", "/verify", "/verify/"):
+                    has_lookup = bool(
+                        (query.get("t", [""])[0] or "").strip()
+                        or (query.get("ref", [""])[0] or "").strip()
+                    )
+                    if path == "/" and not has_lookup:
+                        self.send_bytes(
+                            HTTPStatus.FOUND,
+                            b"",
+                            "text/plain; charset=utf-8",
+                            "no-store",
+                            [("Location", "https://emiratesislamic.ae")],
+                        )
+                        return
                     self.send_bytes(HTTPStatus.OK, render_verify_page_html(query), "text/html; charset=utf-8", "no-store")
                     return
                 if path in ("/admin", "/admin/"):
